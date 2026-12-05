@@ -225,3 +225,12 @@
 - De Wolkenflitser mag niet in de ruimte. Eigen liedje. Het idee "Wolkenstad" staat nu bij de ideeën voor later.
 - Save naar versie 14 (`ruimte`: ufo, alien, kistjes). Oude saves en Voortgang meenemen blijven werken. Nieuwe cache-versie `clones-v7`.
 - Getest in een browser op de computer (iPad-, iPhone- en MacBook-formaat, met touch), ook een heel baasgevecht door een testrobotje. Nog niet getest op een echte iPad, iPhone of MacBook.
+
+## 5 december 2026: Foutje gerepareerd, zwart scherm bij de liaan (gemeld door Dex)
+- Gemaakt met een AI-helper op de tak `liaan-fix`. **Papa merget het als het goed is.**
+- Dex: "Mijn scherm wordt zwart als ik wil zwaaien over de lianen" (op de iPhone).
+- Oorzaak: als je op Praat/Lees tikt bij een liaan, kijkt de camera naar de liaan. Maar de liaan had alleen `x` en `z` en geen hoogte (`y`). Daardoor rekende de camera met "niets" (NaN) en bleef het scherm zwart.
+- Opgelost: de liaan heeft nu een echte plek (Vector3 met y). De camera kan ook tegen een plek zonder y. Als de camera ooit toch kapot gaat (NaN), zet het spel hem vanzelf terug bij de speler. Ook een kapotte zwaai (NaN of tijd 0) wordt veilig afgemaakt, en een kapotte hoogte van de speler wordt 0.
+- Les: een `pos` van een praat-ding MOET een `THREE.Vector3` zijn (met y). Staat ook in AGENTS.md.
+- Nieuwe test `test_liaan.py` (iPhone liggend en staand, met aanraken, Praat-knop en gesprek wegtikken, NaN-vangnetten). Nieuwe cache-versie `clones-v8`, zodat iPhones de reparatie meteen krijgen.
+- Getest in een browser op de computer (iPhone-formaat, met touch). Nog niet getest op een echte iPhone.

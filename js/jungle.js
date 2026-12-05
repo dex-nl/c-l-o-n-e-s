@@ -250,7 +250,7 @@ export function createJungle(group) {
     for (const [end, x, z] of [['a', v.ax, v.az], ['b', v.bx, v.bz]]) {
       talkables.push({
         id: `liaan-${v.id}-${end}`, name: 'Liaan', voice: 1.3,
-        pos: { x, z }, mesh: v.g, sign: true, vine: v.id, vineEnd: end,
+        pos: new THREE.Vector3(x, 0, z), mesh: v.g, sign: true, vine: v.id, vineEnd: end, // (let op: pos MOET een Vector3 met y zijn, anders wordt de camera zwart!)
         lines: ['EEN LIAAN', 'Je grijpt de liaan... en zwaait naar de overkant! 🌿'],
         distanceTo(p) { return Math.hypot(p.x - x, p.z - z); },
       });
@@ -306,11 +306,13 @@ export function createJungle(group) {
     // tijdens het zwaaien: waar is de speler? (en hoe hoog)
     swingPos() {
       const s = zone.swing; if (!s) return null;
-      const k = Math.min(1, s.t / s.T);
+      // (kapotte tijd of duur? Dan is de zwaai meteen klaar, zodat niets NaN wordt)
+      const k0 = s.t / s.T;
+      const k = Number.isFinite(k0) ? Math.max(0, Math.min(1, k0)) : 1;
       const ease = Math.sin(k * Math.PI); // omhoog in het midden
       const x = s.sx + (s.ex - s.sx) * k;
       const z = s.sz + (s.ez - s.sz) * k;
-      const y = ease * s.h;
+      const y = Number.isFinite(s.h) ? ease * s.h : 0;
       return { x, z, y, k, done: k >= 1 };
     },
     reset() { zone.swing = null; },
