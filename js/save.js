@@ -7,7 +7,7 @@ import { SHIRTS, TOYS, CANDIES, BOOKS, MAX_CANDY } from './cityshop.js';
 import { CARS } from './autowinkel.js';
 
 export const SAVE_KEY = 'clones-save';
-export const SAVE_VERSION = 14;
+export const SAVE_VERSION = 15;
 // geheime codes (zie GAME.md, niet verder vertellen!) en hoeveel kristallen ze geven (elke code 1 keer per save)
 export const CODE_REWARDS = { KRISTAL100: 100, KRISTAL100K: 100000 };
 export const SECRET_CODES = Object.keys(CODE_REWARDS);
@@ -29,11 +29,14 @@ const JUNGLE_CHESTS = ['jkist1', 'jkist2', 'jkist3'];
 // ufo = Ufo Udo (ronde 1) kapot, alien = Alien Astro (ronde 2) verslagen
 export const defaultSpace = () => ({ ufo: false, alien: false, chests: [] });
 const SPACE_CHESTS = ['rkist1', 'rkist2', 'rkist3'];
+// mats = Big Boy Mats (de robotbaas) verslagen
+export const defaultFactory = () => ({ mats: false, chests: [] });
+const FACTORY_CHESTS = ['fkist1', 'fkist2', 'fkist3'];
 
 export function defaultSave() {
   return {
     version: SAVE_VERSION,
-    zone: 'dorp',       // 'dorp' | 'bos' | 'grot' | 'stad' | 'woestijn' | 'piramide' | 'doolhof' | 'vulkaan' | 'onderwater' | 'ijs' | 'spook' | 'jungle' | 'ruimte'
+    zone: 'dorp',       // 'dorp' | 'bos' | 'grot' | 'stad' | 'woestijn' | 'piramide' | 'doolhof' | 'vulkaan' | 'onderwater' | 'ijs' | 'spook' | 'jungle' | 'ruimte' | 'fabriek'
     player: { x: 0, z: 5, rot: Math.PI },
     quest: { state: 'nieuw', gears: [] }, // zie quest.js voor alle stappen
     clones: 0,          // hoeveel clones je hebt gemaakt
@@ -74,6 +77,8 @@ export function defaultSave() {
     jungle: defaultJungle(),
     // Versie 14: De Ruimtewereld (Ufo Udo kapot? Alien Astro verslagen? welke kistjes zijn open?)
     ruimte: defaultSpace(),
+    // Versie 15: De Robotfabriek (Big Boy Mats verslagen? welke kistjes zijn open?)
+    fabriek: defaultFactory(),
   };
 }
 
@@ -159,8 +164,13 @@ export function migrate(data) {
     data = { ...data, ruimte: defaultSpace(), version: 14 };
     v = 14;
   }
+  if (v === 14) {
+    // Versie 15: De Robotfabriek. Alles blijft hetzelfde; er komt alleen een leeg fabriek-vakje bij.
+    data = { ...data, fabriek: defaultFactory(), version: 15 };
+    v = 15;
+  }
   // Voorbeeld voor later:
-  // if (v === 14) { data.huisdier = null; data.version = 15; v = 15; }
+  // if (v === 15) { data.huisdier = null; data.version = 16; v = 16; }
 
   // Vul ontbrekende velden aan en controleer of alles klopt.
   delete data._desertForced; // alleen voor testen, niet bewaren
@@ -187,6 +197,7 @@ export function migrate(data) {
   if (reached(quest, 'kaart6') && !mapPieces.includes('spook')) mapPieces.push('spook');
   if (reached(quest, 'kaart7') && !mapPieces.includes('jungle')) mapPieces.push('jungle');
   if (reached(quest, 'kaart8') && !mapPieces.includes('ruimte')) mapPieces.push('ruimte');
+  if (reached(quest, 'kaart9') && !mapPieces.includes('fabriek')) mapPieces.push('fabriek');
   if (!reached(quest, 'kaart')) mapPieces = mapPieces.filter((id) => id !== 'doolhof');
   // stukje 2 gevonden voordat Bolt stukje 1 zag? Dan gaat het verhaal gewoon verder
   if (mapPieces.includes('doolhof') && quest.state === 'schat') quest.state = 'kaart2';
@@ -264,6 +275,15 @@ export function migrate(data) {
     alien: rAlien,
     chests: rOk ? strs(rr.chests, (id) => SPACE_CHESTS.includes(id)) : [],
   };
+  // de robotfabriek (pas na Alien Astro)
+  if (!ruimte.alien) mapPieces = mapPieces.filter((id) => id !== 'fabriek');
+  if (mapPieces.includes('fabriek') && quest.state === 'schat8') quest.state = 'kaart9';
+  const rf = data.fabriek && typeof data.fabriek === 'object' ? data.fabriek : {};
+  const fOk = ruimte.alien;
+  const fabriek = {
+    mats: fOk && (rf.mats === true || mapPieces.includes('fabriek')),
+    chests: fOk ? strs(rf.chests, (id) => FACTORY_CHESTS.includes(id)) : [],
+  };
   const codes = Array.isArray(data.codes) ? [...new Set(data.codes.filter((c) => SECRET_CODES.includes(c)))] : [];
   // klusjes: altijd op volgorde, en pas na het welkomstcadeautje van Bert
   const rawJobs = data.jobs && typeof data.jobs === 'object' ? data.jobs : {};
@@ -278,7 +298,7 @@ export function migrate(data) {
   if (data.cityGift !== true) { jobs.done = []; jobs.active = null; jobs.step = 0; }
   const int = (n, lo, hi, d) => (Number.isInteger(n) ? Math.min(Math.max(n, lo), hi) : d);
   const clones = reached(quest, 'aan') ? int(data.clones, 0, maxClones({ quest, mapPieces }), 0) : 0;
-  let zone = ['dorp', 'bos', 'grot', 'stad', 'woestijn', 'piramide', 'doolhof', 'vulkaan', 'onderwater', 'ijs', 'spook', 'jungle', 'ruimte'].includes(data.zone) ? data.zone : 'dorp';
+  let zone = ['dorp', 'bos', 'grot', 'stad', 'woestijn', 'piramide', 'doolhof', 'vulkaan', 'onderwater', 'ijs', 'spook', 'jungle', 'ruimte', 'fabriek'].includes(data.zone) ? data.zone : 'dorp';
   if ((zone === 'bos' && !reached(quest, 'zwaard')) || (zone === 'grot' && !reached(quest, 'grot'))) zone = 'dorp';
   if ((zone === 'woestijn' && !reached(quest, 'woestijn')) || (zone === 'piramide' && !reached(quest, 'piramide'))) zone = 'dorp';
   if (zone === 'doolhof' && !reached(quest, 'kaart')) zone = 'dorp';
@@ -288,6 +308,7 @@ export function migrate(data) {
   if (zone === 'spook' && !ice.dragon) zone = 'dorp';
   if (zone === 'jungle' && !castle.king) zone = 'dorp';
   if (zone === 'ruimte' && !jungle.ape) zone = 'dorp';
+  if (zone === 'fabriek' && !ruimte.alien) zone = 'dorp';
   let sword = int(data.sword, 0, 2, 0);
   if (reached(quest, 'zwaard')) sword = Math.max(sword, 1);
   const hats = Array.isArray(data.hats) ? data.hats.filter((h) => h in HAT_NAMES) : [];
@@ -302,7 +323,7 @@ export function migrate(data) {
   return {
     ...data, version: Math.max(v, SAVE_VERSION), zone, player, quest, clones, sword, hats, hat,
     shirts, shirt, toys, books, candy, cityGift: data.cityGift === true, cars, car,
-    mapPieces, codes, clonesHidden: data.clonesHidden === true, jobs, maze, volcano, sea, ice, castle, jungle, ruimte,
+    mapPieces, codes, clonesHidden: data.clonesHidden === true, jobs, maze, volcano, sea, ice, castle, jungle, ruimte, fabriek,
     sound: data.sound !== false, music: data.music !== false,
     crystals: int(data.crystals, 0, MAX_CRYSTALS, 0), maxHearts: int(data.maxHearts, 5, MAX_HEARTS, 5),
   };

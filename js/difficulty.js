@@ -12,7 +12,8 @@ export const WORLD_LEVEL = {
   spook: 7, // Het Spookkasteel (hoofdstuk 8): nog moeilijker dan de ijswereld
   jungle: 8, // De Junglewereld (hoofdstuk 9): nog moeilijker dan het spookkasteel
   ruimte: 9, // De Ruimtewereld (hoofdstuk 10): nog moeilijker dan de jungle
-  // volgende werelden: 10, 11, ...
+  fabriek: 10, // De Robotfabriek (hoofdstuk 11): nog moeilijker dan de ruimte
+  // volgende werelden: 11, 12, ...
 };
 
 export const levelOf = (zoneId) => WORLD_LEVEL[zoneId] ?? 1;
@@ -22,10 +23,10 @@ export function difficulty(zoneId) {
   const L = levelOf(zoneId), up = L - 1;
   return {
     level: L,
-    hp: 1 + up * 0.45,          // leven van slijmpjes (woestijn x1,45 / doolhof x1,9 / vulkaan x2,35 / onderwater x2,8 / ijs x3,25 / spook x3,7 / jungle x4,15 / ruimte x4,6)
+    hp: 1 + up * 0.45,          // leven van slijmpjes (woestijn x1,45 / doolhof x1,9 / vulkaan x2,35 / onderwater x2,8 / ijs x3,25 / spook x3,7 / jungle x4,15 / ruimte x4,6 / fabriek x5,05)
     speed: 1 + up * 0.08,       // snelheid van slijmpjes
     aggro: 1 + up * 0.12,       // van hoe ver ze je zien
-    bossHp: 1 + up * 0.5,       // leven van bazen (Sjors x1,6 in de piramide / doolhof x2 / vulkaan x2,5 / onderwater x3 / ijs x3,5 / spook x4 / jungle x4,5 / ruimte x5)
+    bossHp: 1 + up * 0.5,       // leven van bazen (Sjors x1,6 in de piramide / doolhof x2 / vulkaan x2,5 / onderwater x3 / ijs x3,5 / spook x4 / jungle x4,5 / ruimte x5 / fabriek x5,5)
     bossDamage: L >= 2 ? 2 : 1, // zware klappen van bazen (hartjes)
     heartDrop: 0.3 / L,         // kans op een hartje van een verslagen slijmpje
   };
