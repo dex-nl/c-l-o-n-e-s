@@ -17,10 +17,10 @@ import { makePortal } from './world.js';
 export const FACTORY_BOUNDS = { minX: -21, maxX: 21, minZ: -104, maxZ: 34 };
 // Lopende banden: rechthoeken (x, z = midden, hw/hd = half breed/diep) en de richting (dx, dz) met snelheid v
 export const BELTS = [
-  { id: 'band1', x: 0, z: 9, hw: 16.5, hd: 1.6, dx: 1, dz: 0, v: 3.2 },
-  { id: 'band2', x: 0, z: 3.4, hw: 16.5, hd: 1.6, dx: -1, dz: 0, v: 3.6 },
-  { id: 'band3', x: 0, z: -2.2, hw: 16.5, hd: 1.6, dx: 1, dz: 0, v: 4.0 },
-  { id: 'band4', x: 0, z: -7.8, hw: 16.5, hd: 1.6, dx: -1, dz: 0, v: 4.3 },
+  { id: 'band1', x: 0, z: 9, hw: 17, hd: 1.6, dx: 1, dz: 0, v: 3.2 },
+  { id: 'band2', x: 0, z: 3.4, hw: 17, hd: 1.6, dx: -1, dz: 0, v: 3.6 },
+  { id: 'band3', x: 0, z: -2.2, hw: 17, hd: 1.6, dx: 1, dz: 0, v: 4.0 },
+  { id: 'band4', x: 0, z: -7.8, hw: 17, hd: 1.6, dx: -1, dz: 0, v: 4.3 },
   { id: 'band5', x: 0, z: -26, hw: 2.4, hd: 11.5, dx: 0, dz: 1, v: 2.6 }, // in de Persenstraat: trekt je terug!
 ];
 // De schrootbakken naast de banden (val je erin, dan kost het een hartje)

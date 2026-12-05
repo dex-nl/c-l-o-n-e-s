@@ -163,17 +163,39 @@ Het spel van Dex (11 jaar).
      - **Flits**: een paars rondje = daar teleporteert hij naartoe met een klap. Daarna is hij even **duizelig** (dubbele schade!).
      - **Ruimtesprong**: hij springt heel hoog en landt met een **schokgolf**. Spring eroverheen!
      - Bij 3/4, 1/2 en 1/4 van zijn leven roept hij een laser-alien. Bij de helft wordt hij **boos**.
-- Pas als ook Alien Astro verslagen is, krijg je **stukje 8 van 10** van de schatkaart (en 1 clone meer, dus 18). Breng het naar Professor Bolt: *"Hoofdstuk 10 uitgespeeld!"* Wordt vervolgd...
+- Pas als ook Alien Astro verslagen is, krijg je **stukje 8 van 10** van de schatkaart (en 1 clone meer, dus 18). Breng het naar Professor Bolt: *"Hoofdstuk 10 uitgespeeld!"* Op naar De Robotfabriek!
 - Samen zijn de twee bazen veel sterker dan Rokko (270 levens tegen 180), en vallen kost een hartje: de moeilijkste wereld tot nu toe (level 9 in `difficulty.js`).
 - De **Wolkenflitser mag niet in de ruimte** (hij wacht in De Stad). De ruimte heeft een eigen liedje.
+
+### Hoofdstuk 11: De Robotfabriek 🤖🏭 (idee van Dex!)
+- Heb je **Alien Astro** verslagen? Dan verschijnt in de woestijn een oranje **fabriekspoort** (links van het grote pad, tegenover de sterrenpoort). Op de kaart staat **De Robotfabriek**.
+- Een grote fabriek met 6 hallen, van voor naar achter:
+  1. **Het Laadperron**: hier kom je binnen. Lees het bord!
+  2. **De Bandenhal** ➡️: **lopende banden** slepen je opzij (kijk naar de gele pijltjes). Aan de kanten zitten **schrootbakken**: val je erin, dan kost dat **1 hartje** en kom je terug op de laatste veilige plek.
+  3. **De Persenstraat** 🔨: 9 **stampende persen** in 3 rijen. Een **rode schaduw** onder een pers = hij komt zo naar beneden. BONK! In het midden trekt een band je terug naar de persen. Robots onder een pers worden geplet.
+  4. **De Stroomhal** ⚡: **elektrische vloeren** in stroken die om de beurt aangaan. Eerst **knipperen ze geel** (een waarschuwing, dan is het nog veilig), daarna zit er stroom op (blauw met vonkjes = au!). Er is altijd een strook zonder stroom. Op de **zwarte rubbermatten** ben je altijd veilig.
+  5. **De Robothal** 🤖: **achtervolg-robots**. Als hun oog **rood** wordt (met een !), komen ze je achterna. Ze zijn net iets langzamer dan jij.
+  6. **De Controlekamer**: hier woont de eindbaas.
+- Overal zijn **olieslijmpjes** (zwart met een oranje gloed). Er liggen 3 schatkisten: 50 (Bandenhal), 60 (achter de persen) en 70 (op een rubbermat in de Stroomhal).
+- De eindbaas is **Big Boy Mats** 🧠 (**352 levens**), een gekke robotbaas met een **computerbrein** onder een glazen koepel. Hij **schiet telefoons uit zijn mond**! Hij vecht in **3 fases**:
+  1. **Alles op volle kracht**:
+     - **Telefoonwaaier** 📱: eerst rode strepen, dan vliegen er 3 telefoons uit zijn mond (fase 2: 5, fase 3: 7). Ga opzij!
+     - **Belbommen**: telefoons vliegen in een boog. Een **oranje rondje** = daar landt er een met TRING-BOEM.
+     - **Robotrace**: een streep = hij rolt keihard op je af. Botst hij tegen de rand? Dan is hij **duizelig** (dubbele schade!).
+  2. Bij **2/3** van zijn leven: *"COMPUTERBREIN OVERBELAST!"* Hij zet **stroomtegels** aan rond jou (eerst geel knipperen = snel eraf!) en roept **2 robots**.
+  3. Bij **1/3**: *"ERROR-MODUS!"* Hij wordt **boos**: sneller, en zijn race doet 2 hartjes pijn. Nieuw: de **Telefoontornado** (telefoons alle kanten op). Daarna is zijn brein **oververhit** (stoom!): **dubbele schade**. Hij roept nog 2 robots.
+  - Robots van Mats geven altijd een hartje (zo blijft het eerlijk).
+- Versla Big Boy Mats en je krijgt **stukje 9 van 10** van de schatkaart (en 1 clone meer, dus 19). Breng het naar Professor Bolt: *"Hoofdstuk 11 uitgespeeld!"* Wordt vervolgd...
+- Big Boy Mats is in zijn eentje sterker dan Ufo Udo en Alien Astro samen (352 tegen 270 levens), en de fabriek zit vol gevaren: de moeilijkste wereld tot nu toe (level 10 in `difficulty.js`).
+- De **Wolkenflitser mag niet in de fabriek** (hij wacht in De Stad). De fabriek heeft een eigen stampend liedje, en Big Boy Mats een eigen gek baas-liedje.
 
 ### Meer clones 🧬
 - Linksboven zie je hoeveel clones je hebt: **🧬 Clones 3/10**.
 - Elk stukje schatkaart geeft **1 clone meer**: *"🧬 Je kunt nu 1 clone meer maken!"*
-- De getallen: aan het begin 5, met de Superbatterij 10, met stukje 1 = 11, stukje 2 = 12, stukje 3 = 13, stukje 4 = 14, stukje 5 = 15, stukje 6 = 16, stukje 7 = 17, stukje 8 = 18, ... alle 10 stukjes = 20.
+- De getallen: aan het begin 5, met de Superbatterij 10, met stukje 1 = 11, stukje 2 = 12, stukje 3 = 13, stukje 4 = 14, stukje 5 = 15, stukje 6 = 16, stukje 7 = 17, stukje 8 = 18, stukje 9 = 19, alle 10 stukjes = 20.
 
 ### Moeilijkheid
-- Elke nieuwe wereld is een beetje moeilijker. Dat staat op één plek: `js/difficulty.js` (bos 1, woestijn 2, piramide 2,2, doolhof 3, vulkaan 4, onderwater 5, ijs 6, spookkasteel 7, jungle 8, ruimte 9). Slijmpjes krijgen meer leven en zijn iets sneller, bazen slaan harder en er vallen minder hartjes. Met je clones blijft het altijd te halen.
+- Elke nieuwe wereld is een beetje moeilijker. Dat staat op één plek: `js/difficulty.js` (bos 1, woestijn 2, piramide 2,2, doolhof 3, vulkaan 4, onderwater 5, ijs 6, spookkasteel 7, jungle 8, ruimte 9, fabriek 10). Slijmpjes krijgen meer leven en zijn iets sneller, bazen slaan harder en er vallen minder hartjes. Met je clones blijft het altijd te halen.
 
 ### Samen spelen 🤝 (idee van Dex!)
 - Rechtsboven zit de knop **🤝 Samen spelen** (op een iPhone alleen 🤝). Daar kies je:
@@ -325,10 +347,11 @@ Het spel van Dex (11 jaar).
 - [x] Hoofdstuk 8: Het Spookkasteel met spoken die door muren vliegen, ridders, valluiken, sleutels, hendels, een geheime deur, Spookkoning Sjaak en stukje 6 van de schatkaart (idee van Dex)
 - [x] Hoofdstuk 9: De Junglewereld met lianen, verborgen tempels, jungle-slijmpjes, Reuzenaap Rokko en stukje 7 van de schatkaart (idee van Dex)
 - [x] Hoofdstuk 10: De Ruimtewereld met weinig zwaartekracht, springen van planeet naar planeet, meteorieten, laser-aliens, Ufo Udo, Alien Astro en stukje 8 van de schatkaart (idee van Dex)
-- [ ] De andere 2 stukjes van de schatkaart (zie hieronder, Dex kiest!)
+- [x] Hoofdstuk 11: De Robotfabriek met lopende banden, stampende persen, elektrische vloeren, achtervolg-robots, Big Boy Mats (telefoons!) en stukje 9 van de schatkaart (idee van Dex)
+- [ ] Het laatste stukje van de schatkaart (zie hieronder, Dex kiest!)
 
 ## De schatkaart: 10 stukjes 🗺️
-Elk stukje ligt in een eigen wereld, en elke wereld is een beetje moeilijker. Stukje 1 tot en met 8 zijn klaar, de rest zijn ideeën (Dex mag ze veranderen!):
+Elk stukje ligt in een eigen wereld, en elke wereld is een beetje moeilijker. Stukje 1 tot en met 9 zijn klaar, de rest zijn ideeën (Dex mag ze veranderen!):
 1. ✅ De Grote Woestijn: Schorpioen Sjors
 2. ✅ Het Doolhof: Bladkoning Bram
 3. ✅ De Vulkaan: springende stenen, stijgende lava en Vuurdraak Vonk
@@ -337,7 +360,7 @@ Elk stukje ligt in een eigen wereld, en elke wereld is een beetje moeilijker. St
 6. ✅ Het Spookkasteel: spoken door de muren, ridders, valluiken, sleutels, hendels, een geheime deur en Spookkoning Sjaak
 7. ✅ De Junglewereld: lianen, verborgen tempels en Reuzenaap Rokko
 8. ✅ De Ruimtewereld: weinig zwaartekracht, planeten, meteorieten, laser-aliens, Ufo Udo en Alien Astro
-9. Het Piratenschip: de schatkaart van de piraat zelf, kanonnen
+9. ✅ De Robotfabriek: lopende banden, stampende persen, elektrische vloeren, achtervolg-robots en Big Boy Mats
 10. Het Schateiland: alle stukjes samen... en de verborgen schat!
 
 ## Ideeën voor later (Dex kiest!)
@@ -350,4 +373,5 @@ Elk stukje ligt in een eigen wereld, en elke wereld is een beetje moeilijker. St
 - Dag en nacht, met lantaarns in het dorp.
 - Een boot op de vijver, of een eiland.
 - Een racebaan of een garage om je auto te verven.
-- De verborgen schat zoeken met een kaart in 10 stukjes: waar liggen stukje 9 en 10? (zie de lijst hierboven)
+- Het Piratenschip: de schatkaart van de piraat zelf, kanonnen (was eerst het idee voor stukje 9).
+- De verborgen schat zoeken met een kaart in 10 stukjes: waar ligt stukje 10? (zie de lijst hierboven)
