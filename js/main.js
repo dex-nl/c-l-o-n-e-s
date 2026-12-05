@@ -20,6 +20,8 @@ import { createJungle } from './jungle.js';
 import { Ape } from './ape.js';
 import { createSpace, JUMP_V, GRAVITY, SPACE_GRIP, AIR_GRIP, FALL_Y } from './space.js';
 import { Ufo, AlienBoss, LaserAlien, makeLasers } from './ufo.js';
+import { createFactory } from './factory.js';
+import { ChaseRobot, BigBoyMats } from './mats.js';
 import { createSea, AIR_MAX, BUBBLE_AIR, SURFACE } from './sea.js';
 import { Shark, Jelly } from './seacreatures.js';
 import { Squid } from './squid.js';
@@ -138,6 +140,7 @@ const ice = addZone(createIce); // De IJswereld (hoofdstuk 7, idee van Dex). Gla
 const castle = addZone(createCastle); // Het Spookkasteel (hoofdstuk 8, idee van Dex). Spoken, sleutels en ridders! Geen auto's hier.
 const jungle = addZone(createJungle); // De Junglewereld (hoofdstuk 9, idee van Dex). Lianen, tempels en een reuzenaap! Geen auto's hier.
 const space = addZone(createSpace); // De Ruimtewereld (hoofdstuk 10, idee van Dex). Planeten, springen, meteorieten en aliens! Geen auto's hier.
+const factory = addZone(createFactory); // De Robotfabriek (hoofdstuk 11, idee van Dex). Lopende banden, persen, stroom en robots! Geen auto's hier.
 
 // Dorpelingen
 const bolt = makeBolt(world.group, world.npcSpot);
@@ -207,6 +210,10 @@ jungle.exits = [{ x: jungle.exit.x, z: jungle.exit.z, r: 1.4, to: 'woestijn', sp
 const spaceVisible = () => state.jungle.ape || state.mapPieces.includes('jungle');
 desert.exits.push({ x: desert.spacePortal.x, z: desert.spacePortal.z, r: 1.4, to: 'ruimte', spawn: () => space.spawns.fromWoestijn, active: spaceVisible, open: () => true });
 space.exits = [{ x: space.exit.x, z: space.exit.z, r: 1.4, to: 'woestijn', spawn: () => desert.spawns.fromRuimte, open: () => true }];
+// De fabriekspoort naar De Robotfabriek, links van het grote pad (verschijnt als Alien Astro verslagen is)
+const factoryVisible = () => state.ruimte.alien || state.mapPieces.includes('ruimte');
+desert.exits.push({ x: desert.factoryPortal.x, z: desert.factoryPortal.z, r: 1.4, to: 'fabriek', spawn: () => factory.spawns.fromWoestijn, active: factoryVisible, open: () => true });
+factory.exits = [{ x: factory.exit.x, z: factory.exit.z, r: 1.4, to: 'woestijn', spawn: () => desert.spawns.fromFabriek, open: () => true }];
 pyramid.exits = [{ x: pyramid.exit.x, z: pyramid.exit.z, r: 1.0, to: 'woestijn', spawn: () => desert.spawns.fromPiramide, open: () => true }];
 city.exits = [{ x: city.exit.x, z: city.exit.z, r: 1.4, to: 'dorp', spawn: () => world.spots.uitStad, open: () => true }];
 forest.exits = [
@@ -272,6 +279,8 @@ let jungleToastCd = 0, swingToastSeen = false; // in de junglewereld
 let ufo = null; // Ufo Udo, de baas van de ruimtewereld (ronde 1)
 let alienBoss = null; // Alien Astro, die uit de ufo klimt (ronde 2)
 let spaceVy = 0, spaceFall = false, spaceToastCd = 0, meteorCd = 2.5, ufoSeen = false; // in de ruimtewereld: springen en vallen
+let mats = null; // Big Boy Mats, de baas van de robotfabriek
+let factoryToastCd = 0, matsSeen = false, factoryTips = {}; // in de robotfabriek
 let castleToastCd = 0, knightToastCd = 0, klonkToastCd = 0, trapToastCd = 0, doorToastCd = 0, lastDoorToast = null, booSeen = false; // in het spookkasteel
 let warmth = WARM_MAX, coldHurt = 0, frozen = 0, iceLast = null, iceToastCd = 0, slipToastCd = 0, stormWasIce = 'calm', pegCd = 2; // in de ijswereld
 let air = 32, airHurt = 0, inkTime = 0, airWarned = false, seaToastCd = 0, urchinToastCd = 0; // onder water: lucht (seconden), inkt
@@ -312,6 +321,7 @@ const game = {
     if (s.ape) { game.onApeDefeated(s); return; }
     if (s.ufo) { game.onUfoDefeated(s); return; }
     if (s.alienBoss) { game.onAlienDefeated(s); return; }
+    if (s.mats) { game.onMatsDefeated(s); return; }
     if (s.king) {
       state.quest.kingBeaten = true; // onthouden, ook als de iPad de pagina opnieuw laadt
       game.showLanding(0, 0, 0);
@@ -459,6 +469,21 @@ const game = {
     for (const e of enemies) if (!e.dead && e !== s) e.hurt(99, s.pos.x, s.pos.z, game);
     save();
   },
+  // Big Boy Mats is verslagen: hij geeft je stukje 9 van de schatkaart
+  onMatsDefeated(s) {
+    state.fabriek.mats = true;
+    hitStop = 0.35;
+    shake = 1;
+    fx.confetti(s.pos, 150);
+    fx.poof(s.pos, 0xf08c00, 3);
+    sfx.fanfare();
+    ui.toast('🤖 Big Boy Mats: "ERROR 404... WINNEN NIET GEVONDEN... Oké, jij bent slimmer dan mijn computerbrein! Hier, stukje 9..."', 5000);
+    const a = factory.arena, d = Math.hypot(s.pos.x - a.x, s.pos.z - a.z), k = d > a.r - 3 ? (a.r - 3) / d : 1;
+    pickups.spawn('kaartstuk', a.x + (s.pos.x - a.x) * k, a.z + (s.pos.z - a.z) * k);
+    for (const e of enemies) if (!e.dead && e !== s) e.hurt(99, s.pos.x, s.pos.z, game);
+    factory.reset();
+    save();
+  },
   // je slaat naar Ufo Udo, maar hij zweeft te hoog (een tip)
   onUfoHigh() {
     ui.toast('🛸 Ufo Udo zweeft te hoog! SPRING (🚀) om hem te raken, of wacht tot hij moe is na zijn trekstraal.', 3600);
@@ -553,6 +578,13 @@ function spawnEnemies(zone) {
     else if (!state.mapPieces.includes('ruimte')) pickups.spawn('kaartstuk', zone.arena.x, zone.arena.z);
     for (const h of zone.heartSpots) pickups.spawn('hart', h.x, h.z);
   }
+  mats = null;
+  if (zone.id === 'fabriek') {
+    for (const r of zone.robots) enemies.push(new ChaseRobot(zone.group, r.x, r.z, { hx: r.hx, hz: r.hz, homeR: r.homeR, zone }));
+    if (!state.fabriek.mats) { mats = new BigBoyMats(zone.group, zone.boss.x, zone.boss.z, zone.arena, zone); enemies.push(mats); }
+    else if (!state.mapPieces.includes('fabriek')) pickups.spawn('kaartstuk', zone.arena.x, zone.arena.z);
+    for (const h of zone.heartSpots) pickups.spawn('hart', h.x, h.z);
+  }
 }
 
 // ---------- Omgeving per zone ----------
@@ -631,6 +663,7 @@ function setZone(id, spawn) {
   if (id === 'spook') { castle.applyState(state.castle); castle.reset(); booSeen = false; }
   if (id === 'jungle') { jungle.applyState(state.jungle); jungle.reset(); swingToastSeen = false; }
   if (id === 'ruimte') { space.applyState(state.ruimte); space.reset(); spaceVy = 0; spaceFall = false; ufoSeen = false; meteorCd = 2.5; space.lastSafe = { x: spawn.x, z: spawn.z }; }
+  if (id === 'fabriek') { factory.applyState(state.fabriek); factory.reset(); factory.lastSafe = { x: spawn.x, z: spawn.z }; matsSeen = false; factoryToastCd = 0; }
   jumpBtn.classList.toggle('hidden', id !== 'ruimte');
   if (id !== 'vulkaan' && id !== 'onderwater') player.pos.y = 0;
   player.vx = player.vz = 0; player.slip = 0;
@@ -712,6 +745,7 @@ function refresh() {
   updateCastlePortal();
   updateJunglePortal();
   updateSpacePortal();
+  updateFactoryPortal();
   desert.setPebbleOn(state.maze.levers.includes('kris'));
   world.desertGate.setOpen(reached(q, 'woestijn'));
   desert.setDoorOpen(reached(q, 'piramide'));
@@ -893,6 +927,25 @@ function spaceAppear() {
   fx.confetti({ x: at.x, z: at.z }, 50);
   sfx.powerUp();
   ui.toast('✨ Er is een nieuwe poort verschenen! Rechts van het grote pad: naar DE RUIMTEWERELD!', 4500);
+}
+
+// ---------- De fabriekspoort verschijnt links van het grote pad (als Alien Astro verslagen is) ----------
+let factoryPortalShown = false, factoryAppearPending = false;
+function updateFactoryPortal() {
+  const vis = factoryVisible();
+  if (vis === factoryPortalShown) return;
+  factoryPortalShown = vis;
+  desert.setFactoryPortal(vis);
+  if (vis && started) factoryAppearPending = true;
+}
+function factoryAppear() {
+  factoryAppearPending = false;
+  const at = { x: desert.factoryPortal.x, y: 2, z: desert.factoryPortal.z };
+  fx.sparkle(at, [0xf08c00, 0xffffff, 0xffd43b], 50, 6);
+  setTimeout(() => fx.sparkle(at, [0xadb5bd, 0xffffff, 0x4dabf7], 40, 5), 500);
+  fx.confetti({ x: at.x, z: at.z }, 50);
+  sfx.powerUp();
+  ui.toast('✨ Er is een nieuwe poort verschenen! Links van het grote pad: naar DE ROBOTFABRIEK!', 4500);
 }
 
 let dirty = false;
@@ -1121,7 +1174,13 @@ function afterBolt(before, wasAllFound) {
     q.state = 'schat8';
     fx.confetti(bolt.pos, 260);
     sfx.fanfare();
-    ui.toast(`🏆 Hoofdstuk 10 uitgespeeld! Schatkaart: ${state.mapPieces.length} van ${MAP_PIECES_TOTAL}. Wordt vervolgd!`, 4500);
+    ui.toast(`🏆 Hoofdstuk 10 uitgespeeld! Schatkaart: ${state.mapPieces.length} van ${MAP_PIECES_TOTAL}. Op naar De Robotfabriek!`, 4500);
+    if (state.mapPieces.includes('fabriek')) q.state = 'kaart9'; // stukje 9 had je al!
+  } else if (before === 'kaart9') {
+    q.state = 'schat9';
+    fx.confetti(bolt.pos, 280);
+    sfx.fanfare();
+    ui.toast(`🏆 Hoofdstuk 11 uitgespeeld! Schatkaart: ${state.mapPieces.length} van ${MAP_PIECES_TOTAL}. Wordt vervolgd!`, 4500);
   }
 }
 
@@ -1678,31 +1737,40 @@ function questTarget() {
   }
   if (z === 'onderwater') {
     // onder water: naar de inktvis (of het kaartstuk), en daarna terug naar de uitgang
-    if (state.mapPieces.includes('onderwater')) return (['kaart', 'kaart2', 'kaart3', 'kaart4', 'kaart5', 'kaart6', 'kaart7', 'kaart8'].includes(q.state) ? sea.exit : null);
+    if (state.mapPieces.includes('onderwater')) return (['kaart', 'kaart2', 'kaart3', 'kaart4', 'kaart5', 'kaart6', 'kaart7', 'kaart8', 'kaart9'].includes(q.state) ? sea.exit : null);
     return sea.boss;
   }
   if (z === 'ijs') {
     // in de ijswereld: naar de draak (of het kaartstuk), en daarna terug naar de uitgang
-    if (state.mapPieces.includes('ijs')) return (['kaart', 'kaart2', 'kaart3', 'kaart4', 'kaart5', 'kaart6', 'kaart7', 'kaart8'].includes(q.state) ? ice.exit : null);
+    if (state.mapPieces.includes('ijs')) return (['kaart', 'kaart2', 'kaart3', 'kaart4', 'kaart5', 'kaart6', 'kaart7', 'kaart8', 'kaart9'].includes(q.state) ? ice.exit : null);
     return ice.boss;
   }
   if (z === 'spook') {
     // in het spookkasteel: stap voor stap (sleutel, deur, hendel...), daarna naar de spookkoning en terug naar de uitgang
-    if (state.mapPieces.includes('spook')) return (['kaart', 'kaart2', 'kaart3', 'kaart4', 'kaart5', 'kaart6', 'kaart7', 'kaart8'].includes(q.state) ? castle.exit : null);
+    if (state.mapPieces.includes('spook')) return (['kaart', 'kaart2', 'kaart3', 'kaart4', 'kaart5', 'kaart6', 'kaart7', 'kaart8', 'kaart9'].includes(q.state) ? castle.exit : null);
     if (state.castle.king) return castle.arena;
     return castle.goal(state.castle);
   }
   if (z === 'jungle') {
     // in de jungle: tempels/lianen, daarna naar de reuzenaap en terug naar de uitgang
-    if (state.mapPieces.includes('jungle')) return (['kaart', 'kaart2', 'kaart3', 'kaart4', 'kaart5', 'kaart6', 'kaart7', 'kaart8'].includes(q.state) || (q.state === 'schat7' && !state.mapPieces.includes('ruimte')) ? jungle.exit : null);
+    if (state.mapPieces.includes('jungle')) return (['kaart', 'kaart2', 'kaart3', 'kaart4', 'kaart5', 'kaart6', 'kaart7', 'kaart8', 'kaart9'].includes(q.state) || (q.state === 'schat7' && !state.mapPieces.includes('ruimte')) || (q.state === 'schat8' && !state.mapPieces.includes('fabriek')) ? jungle.exit : null);
     if (state.jungle.ape) return jungle.arena;
     return jungle.goal(state.jungle);
   }
   if (z === 'ruimte') {
     // in de ruimte: van planeet naar planeet, dan naar de baas en terug naar de uitgang
-    if (state.mapPieces.includes('ruimte')) return (['kaart', 'kaart2', 'kaart3', 'kaart4', 'kaart5', 'kaart6', 'kaart7', 'kaart8'].includes(q.state) ? space.exit : null);
+    if (state.mapPieces.includes('ruimte')) return (['kaart', 'kaart2', 'kaart3', 'kaart4', 'kaart5', 'kaart6', 'kaart7', 'kaart8', 'kaart9'].includes(q.state) || (q.state === 'schat8' && !state.mapPieces.includes('fabriek')) ? space.exit : null);
     if (state.ruimte.alien) return space.arena;
     return space.goal(player.pos);
+  }
+  if (z === 'fabriek') {
+    // in de fabriek: hal voor hal naar de Controlekamer, en daarna terug naar de uitgang
+    if (state.mapPieces.includes('fabriek')) return (['kaart', 'kaart2', 'kaart3', 'kaart4', 'kaart5', 'kaart6', 'kaart7', 'kaart8', 'kaart9'].includes(q.state) ? factory.exit : null);
+    if (state.fabriek.mats) return factory.arena;
+    return factory.goal(player.pos);
+  }
+  if (q.state === 'schat8' && !state.mapPieces.includes('fabriek')) {
+    return z === 'dorp' ? toDesertGate : z === 'woestijn' ? desert.factoryPortal : z === 'piramide' ? pyramid.exit : z === 'doolhof' ? maze.exit : z === 'vulkaan' ? volcano.exit : z === 'onderwater' ? sea.exit : z === 'ijs' ? ice.exit : z === 'spook' ? castle.exit : z === 'jungle' ? jungle.exit : z === 'ruimte' ? space.exit : z === 'bos' ? { x: 0, z: 22 } : z === 'grot' ? cave.exit : null;
   }
   if (q.state === 'schat7' && !state.mapPieces.includes('ruimte')) {
     return z === 'dorp' ? toDesertGate : z === 'woestijn' ? desert.spacePortal : z === 'piramide' ? pyramid.exit : z === 'doolhof' ? maze.exit : z === 'vulkaan' ? volcano.exit : z === 'onderwater' ? sea.exit : z === 'ijs' ? ice.exit : z === 'spook' ? castle.exit : z === 'jungle' ? jungle.exit : z === 'bos' ? { x: 0, z: 22 } : z === 'grot' ? cave.exit : null;
@@ -1722,7 +1790,7 @@ function questTarget() {
   if (q.state === 'schat2' && !state.mapPieces.includes('vulkaan')) {
     return z === 'dorp' ? toDesertGate : z === 'woestijn' ? desert.volcanoPortal : z === 'piramide' ? pyramid.exit : z === 'doolhof' ? maze.exit : z === 'bos' ? { x: 0, z: 22 } : z === 'grot' ? cave.exit : null;
   }
-  if (q.state === 'kaart' || q.state === 'kaart2' || q.state === 'kaart3' || q.state === 'kaart4' || q.state === 'kaart5' || q.state === 'kaart6' || q.state === 'kaart7' || q.state === 'kaart8' || (q.state === 'held' && isCityDone(state))) {
+  if (q.state === 'kaart' || q.state === 'kaart2' || q.state === 'kaart3' || q.state === 'kaart4' || q.state === 'kaart5' || q.state === 'kaart6' || q.state === 'kaart7' || q.state === 'kaart8' || q.state === 'kaart9' || (q.state === 'held' && isCityDone(state))) {
     if (z === 'doolhof') return maze.exit;
     return z === 'dorp' ? bolt.pos : z === 'woestijn' ? desert.exit : z === 'piramide' ? pyramid.exit : z === 'bos' ? { x: 0, z: 22 } : z === 'grot' ? cave.exit : null;
   }
@@ -2623,6 +2691,91 @@ function updateSpace(dt, paused) {
   }
 }
 
+// ---------- De Robotfabriek: lopende banden, persen, elektrische vloeren, robots en kistjes ----------
+const factoryTip = (id, msg, ms = 3600) => { if (factoryTips[id]) return; factoryTips[id] = true; ui.toast(msg, ms); };
+const inStroomhal = (p) => p.z < -38.2 && p.z > -64;
+// een pers komt naar beneden: BONK!
+factory.onStamp = (q) => {
+  if (game.zone !== factory) return;
+  const d = Math.hypot(player.pos.x - q.x, player.pos.z - q.z);
+  if (d < 14) { sfx.stamp(); shake = Math.max(shake, d < 5 ? 0.3 : 0.12); fx.dust({ x: q.x, z: q.z }); }
+  // robots en slijmpjes onder de pers: plat!
+  for (const e of enemies) if (!e.dead && !e.boss && factory.pressAt(e.pos) === q) e.hurt(10, e.pos.x, q.z, game);
+};
+// de stroomvloer gaat zo aan: zoem (alleen als je in de Stroomhal bent)
+factory.onFloorWarn = () => { if (game.zone === factory && inStroomhal(player.pos)) sfx.buzz(); };
+factory.onFloorOn = () => { if (game.zone === factory && inStroomhal(player.pos)) sfx.spark(); };
+factory.onPadOn = () => { if (game.zone === factory) sfx.spark(); };
+function updateFactory(dt, paused) {
+  if (paused || transition || fainting) return;
+  const p = player.pos, f = state.fabriek;
+  factoryToastCd -= dt;
+  // lopende band: je wordt meegesleept
+  const belt = factory.beltAt(p);
+  if (belt && !driving) {
+    p.x += belt.dx * belt.v * dt; p.z += belt.dz * belt.v * dt;
+    player.resolveCollisions(factory);
+    factoryTip('band', belt.dz ? '⚠️ Deze band trekt je terug onder de persen! Loop er hard tegenin.' : '➡️ Een lopende band! Hij sleept je mee. Pas op voor de schrootbakken aan de kant!');
+  }
+  // in een schrootbak gevallen: terug naar je laatste veilige plek (kost een hartje)
+  if (factory.inPit(p)) {
+    const back = factory.lastSafe || factory.spawns.fromWoestijn;
+    player.setPosition(back.x, back.z, player.rot);
+    squad.regroup(player);
+    if (!player.invuln) {
+      hearts = Math.max(0, hearts - 1);
+      ui.hurtFlash(); sfx.hurt();
+      player.invuln = 1.1;
+      shake = Math.max(shake, 0.35);
+      if (hearts <= 0) { faint(); return; }
+    }
+    if (factoryToastCd <= 0) { ui.toast('🗑️ Oei, in de schrootbak! Kijk naar de pijltjes op de band en loop er tegenin.', 3400); factoryToastCd = 5; }
+    return;
+  }
+  // persen: sta je eronder als hij beneden is? BONK!
+  const press = factory.pressAt(p);
+  if (press) {
+    factoryTip('pers', '🔨 Stampende persen! Rode schaduw = hij komt naar beneden. Wacht, en ren er dan snel onderdoor!');
+    if (press.state === 'beneden' || (press.state === 'omlaag' && press.head.position.y < 1.6)) {
+      const from = { x: p.x, z: press.z + (p.z >= press.z ? -1.5 : 1.5) };
+      game.hurtPlayer(1, from.x, from.z, 15);
+    }
+  }
+  // elektrische vloer
+  const fl = factory.floorAt(p);
+  if (fl || inStroomhal(p)) factoryTip('stroom', '⚡ De Stroomhal! Knippert de vloer GEEL? Dan komt er zo stroom op: snel naar een andere strook of een zwarte rubbermat!', 4200);
+  if (fl && factory.floorOn(fl)) {
+    if (!player.invuln) { sfx.spark(); fx.sparkle({ x: p.x, y: 0.5, z: p.z }, [0x99e9f2, 0xffffff, 0x4dabf7], 14, 3); }
+    game.hurtPlayer(1, p.x + Math.sin(player.rot), p.z + Math.cos(player.rot), 9);
+  }
+  // stroomtegels van Big Boy Mats
+  if (factory.padAt(p)) {
+    if (!player.invuln) { sfx.spark(); fx.sparkle({ x: p.x, y: 0.5, z: p.z }, [0x99e9f2, 0xffffff, 0xffd43b], 14, 3); }
+    game.hurtPlayer(1, p.x + Math.sin(player.rot), p.z + Math.cos(player.rot), 9);
+  }
+  // je laatste veilige plek (niet op een band, pers of stroomvloer)
+  if (!belt && !press && !fl && !factory.inPit(p)) factory.lastSafe = { x: p.x, z: p.z };
+  // robots: een tip de eerste keer dat er een achter je aan komt
+  if (enemies.some((e) => e.chaseRobot && !e.dead && e.state === 'alert')) factoryTip('robot', '🤖 Een robot heeft je gezien (rood oog)! Hij komt je achterna. Vechten of wegrennen!', 3200);
+  // Big Boy Mats: hallo!
+  if (mats && !mats.dead && factory.inArena(p) && !matsSeen) {
+    matsSeen = true;
+    ui.toast('🧠 Big Boy Mats: "BLIEP BLOEP! Wie belt daar? Oh, JIJ! Hier, een telefoontje voor jou!"', 4000);
+    sfx.ring();
+  }
+  // kistjes
+  for (const ch of factory.chests) {
+    if (ch.opened || Math.hypot(p.x - ch.x, p.z - ch.z) > 1.4) continue;
+    ch.opened = true;
+    if (!f.chests.includes(ch.id)) f.chests.push(ch.id);
+    state.crystals = Math.min(MAX_CRYSTALS, state.crystals + ch.n);
+    sfx.tada();
+    fx.sparkle({ x: ch.x, y: 1, z: ch.z }, [0xffd43b, 0xffffff, 0xf08c00], 34, 4);
+    ui.toast(`🧰 Een fabrieksschatkist! +${fmt(ch.n)} kristallen 💎`, 3000);
+    refresh(); save();
+  }
+}
+
 // ---------- Spel-lus ----------
 const clock = new THREE.Clock();
 let t = 0, saveTimer = 0, lastStep = 0, started = false;
@@ -2732,7 +2885,7 @@ function frame() {
       save();
     }
     if (type === 'kaartstuk') {
-      const id = zone === maze ? 'doolhof' : zone === volcano ? 'vulkaan' : zone === sea ? 'onderwater' : zone === ice ? 'ijs' : zone === castle ? 'spook' : zone === jungle ? 'jungle' : zone === space ? 'ruimte' : 'woestijn';
+      const id = zone === maze ? 'doolhof' : zone === volcano ? 'vulkaan' : zone === sea ? 'onderwater' : zone === ice ? 'ijs' : zone === castle ? 'spook' : zone === jungle ? 'jungle' : zone === space ? 'ruimte' : zone === factory ? 'fabriek' : 'woestijn';
       const had = state.mapPieces.length;
       if (!state.mapPieces.includes(id)) state.mapPieces.push(id);
       if (id === 'woestijn') { state.quest.state = 'kaart'; delete state.quest.bossBeaten; }
@@ -2743,9 +2896,10 @@ function frame() {
       else if (id === 'spook' && reached(state.quest, 'schat5')) state.quest.state = 'kaart6';
       else if (id === 'jungle' && reached(state.quest, 'schat6')) state.quest.state = 'kaart7';
       else if (id === 'ruimte' && reached(state.quest, 'schat7')) state.quest.state = 'kaart8';
+      else if (id === 'fabriek' && reached(state.quest, 'schat8')) state.quest.state = 'kaart9';
       sfx.fanfare();
       fx.confetti(player.pos, 100);
-      ui.toast(`📜 Stukje ${{ woestijn: 1, doolhof: 2, vulkaan: 3, onderwater: 4, ijs: 5, spook: 6, jungle: 7, ruimte: 8 }[id]} van ${MAP_PIECES_TOTAL} van de schatkaart!`, 4000);
+      ui.toast(`📜 Stukje ${{ woestijn: 1, doolhof: 2, vulkaan: 3, onderwater: 4, ijs: 5, spook: 6, jungle: 7, ruimte: 8, fabriek: 9 }[id]} van ${MAP_PIECES_TOTAL} van de schatkaart!`, 4000);
       // elk stukje maakt de clonemachine sterker
       if (state.mapPieces.length > had && reached(state.quest, 'held')) {
         setTimeout(() => { ui.toast('🧬 Je kunt nu 1 clone meer maken!', 3500); sfx.powerUp(); }, 2600);
@@ -2788,6 +2942,7 @@ function frame() {
   if (zone === castle && started) updateCastle(realDt, paused);
   if (zone === jungle && started) updateJungle(realDt, paused);
   if (zone === space && started) updateSpace(realDt, paused);
+  if (zone === factory && started) updateFactory(realDt, paused);
 
   // Uitgangen naar andere zones
   exitCooldown -= realDt;
@@ -2857,11 +3012,16 @@ function frame() {
     else if (al) ui.setBoss('👽 Alien Astro', al.hp / al.maxHp);
     else ui.setBoss('', null);
     playMusic(inA && ((ufo && !ufo.dead) || (alienBoss && !alienBoss.dead)) ? 'baas' : 'ruimte');
+  } else if (zone === factory) {
+    const fight = mats && !mats.dead && mats.state !== 'wait' && factory.inArena(player.pos);
+    ui.setBoss('🧠 Big Boy Mats', fight ? mats.hp / mats.maxHp : null);
+    playMusic(fight ? 'robotbaas' : 'fabriek');
   } else ui.setBoss('', null);
   ui.setAir(zone === sea ? air / AIR_MAX : null);
   ui.setWarm(zone === ice ? warmth / WARM_MAX : null);
   if (zone !== ice && frozen) { frozen = 0; ui.setFrost(false); }
   if (zone === desert && castleAppearPending && !transition) castleAppear();
+  if (zone === desert && factoryAppearPending && !transition) factoryAppear();
   if (zone === desert && spaceAppearPending && !transition) spaceAppear();
   if (zone === desert && jungleAppearPending && !transition) jungleAppear();
   if (zone === desert && iceAppearPending && !transition) iceAppear();
@@ -2970,7 +3130,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.clones = {
   net, openCoop,
   state, player, npc: bolt, bolt, koopman, oma, hond, talk: action, save, scene, camera, gears, renderer, squad, makeClone, world,
-  forest, cave, city, desert, pyramid, maze, volcano, get dragon() { return dragon; }, sea, get squid() { return squid; }, ice, get iceDragon() { return iceDragon; }, castle, get ghostKing() { return ghostKing; }, jungle, get ape() { return ape; }, space, get ufo() { return ufo; }, get alienBoss() { return alienBoss; }, spaceJump, get spaceFall() { return spaceFall; }, makeLasers, pullCastleLever, openCastleSecret, openJungleSecret, startJungleSwing, get warmth() { return warmth; }, set warmth(v) { warmth = v; }, get frozen() { return frozen; }, get air() { return air; }, set air(v) { air = v; }, zones, get bram() { return bram; }, pullLever, game, get sjors() { return sjors; }, openTreasure, openCode, useCode, toggleClones, openVoortgang,
+  forest, cave, city, desert, pyramid, maze, volcano, get dragon() { return dragon; }, sea, get squid() { return squid; }, ice, get iceDragon() { return iceDragon; }, castle, get ghostKing() { return ghostKing; }, jungle, get ape() { return ape; }, space, get ufo() { return ufo; }, get alienBoss() { return alienBoss; }, factory, get mats() { return mats; }, ChaseRobot, spaceJump, get spaceFall() { return spaceFall; }, makeLasers, pullCastleLever, openCastleSecret, openJungleSecret, startJungleSwing, get warmth() { return warmth; }, set warmth(v) { warmth = v; }, get frozen() { return frozen; }, get air() { return air; }, set air(v) { air = v; }, zones, get bram() { return bram; }, pullLever, game, get sjors() { return sjors; }, openTreasure, openCode, useCode, toggleClones, openVoortgang,
   // alleen voor testen: laat de woestijnpoort meteen verschijnen (alsof De Stad uitgespeeld is)
   unlockDesert: () => { state._desertForced = true; refresh(); }, cityJobs, openJobs, finishJob, refresh, goTo, setZone, openShop, openMap, openBackpack, openCityShop, cityActions, robot, pickups,
   get boost() { return boost; }, collideTest: collide, kickflip, boostCar, myCar, get driving() { return driving; }, enterCar, exitCar, openCarShop, controls,

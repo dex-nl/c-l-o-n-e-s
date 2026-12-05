@@ -368,15 +368,15 @@ export function createFactory(group) {
     onStamp: null, onFloorWarn: null, // main.js: geluid en pijn
     drawMap(g, px, pz, scale) {
       g.fillStyle = '#5c5f66'; g.fillRect(0, 0, 2000, 2000);
-      g.fillStyle = '#868e96'; g.fillRect(px(B.minX), pz(B.maxZ), (B.maxX - B.minX) * scale, (B.maxZ - B.minZ) * scale);
+      g.fillStyle = '#868e96'; g.fillRect(px(B.minX), pz(B.minZ), (B.maxX - B.minX) * scale, (B.maxZ - B.minZ) * scale);
       g.fillStyle = '#212529';
-      for (const q of PITS) g.fillRect(px(q.x - q.hw), pz(q.z + q.hd), q.hw * 2 * scale, q.hd * 2 * scale);
+      for (const q of PITS) g.fillRect(px(q.x - q.hw), pz(q.z - q.hd), q.hw * 2 * scale, q.hd * 2 * scale);
       g.fillStyle = '#ffd43b';
-      for (const b of BELTS) g.fillRect(px(b.x - b.hw), pz(b.z + b.hd), b.hw * 2 * scale, b.hd * 2 * scale);
+      for (const b of BELTS) g.fillRect(px(b.x - b.hw), pz(b.z - b.hd), b.hw * 2 * scale, b.hd * 2 * scale);
       g.fillStyle = '#4dabf7';
-      for (const f of FLOORS) g.fillRect(px(-FLOOR_HW), pz(f.z + FLOOR_HD), FLOOR_HW * 2 * scale, FLOOR_HD * 2 * scale);
+      for (const f of FLOORS) g.fillRect(px(-FLOOR_HW), pz(f.z - FLOOR_HD), FLOOR_HW * 2 * scale, FLOOR_HD * 2 * scale);
       g.fillStyle = '#e8590c';
-      for (const q of PRESSES) g.fillRect(px(q.x - PRESS_HW), pz(q.z + PRESS_HD), PRESS_HW * 2 * scale, PRESS_HD * 2 * scale);
+      for (const q of PRESSES) g.fillRect(px(q.x - PRESS_HW), pz(q.z - PRESS_HD), PRESS_HW * 2 * scale, PRESS_HD * 2 * scale);
       g.fillStyle = '#343a40'; g.beginPath(); g.arc(px(ARENA.x), pz(ARENA.z), ARENA.r * scale, 0, Math.PI * 2); g.fill();
     },
     applyState(st) {

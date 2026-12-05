@@ -30,7 +30,7 @@ Iedere AI die helpt, werkt volgens deze regels. Praat met Dex in simpel Nederlan
 - `index.html` – de pagina, laadt Three.js via de CDN (en twee lettertypes van Google Fonts)
 - `css/style.css` – knoppen, praatwolk, opdracht, panelen, startscherm
 - `manifest.webmanifest`, `icons/` – de app voor op het beginscherm. Iconen opnieuw maken: `python3 icons/maak_iconen.py` (Pillow; zelf getekend, geen plaatjes van anderen)
-- `sw.js` + `js/pwa.js` – service worker: **altijd eerst internet** (eigen bestanden met `cache: 'no-cache'`), cache alleen als je offline bent. Bewaart ook Three.js/PeerJS/lettertypes (jsdelivr, Google Fonts); andere sites (de PeerJS-server) blijven met rust. Verander je wat in `sw.js` zelf? Verhoog dan `CACHE` (nu `clones-v8`)
+- `sw.js` + `js/pwa.js` – service worker: **altijd eerst internet** (eigen bestanden met `cache: 'no-cache'`), cache alleen als je offline bent. Bewaart ook Three.js/PeerJS/lettertypes (jsdelivr, Google Fonts); andere sites (de PeerJS-server) blijven met rust. Verander je wat in `sw.js` zelf? Verhoog dan `CACHE` (nu `clones-v9`)
 - `js/main.js` – start het spel, de zones, de spel-lus, praten, vechten, clonen
 - `js/world.js` – het dorp, de vijver, de poorten (Slijmbos, De Stad en De Grote Woestijn), de kraam en de clonemachine
 - `js/forest.js` – het Slijmbos, de grotdeur en de 3 drukknoppen

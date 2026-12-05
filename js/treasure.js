@@ -3,8 +3,8 @@
 // De kaart is 5 stukjes breed en 2 hoog (stukje 1 linksboven, stukje 10 rechtsonder).
 import { MAP_PIECES, MAP_PIECES_TOTAL } from './quest.js';
 
-const NAMES = { woestijn: 'De Grote Woestijn', doolhof: 'Het Doolhof', vulkaan: 'De Vulkaan', onderwater: 'De Onderwaterwereld', ijs: 'De IJswereld', spook: 'Het Spookkasteel', jungle: 'De Junglewereld', ruimte: 'De Ruimtewereld' };
-// Wat staat er op elk stukje? (de stukjes 9 en 10 komen nog, zie GAME.md)
+const NAMES = { woestijn: 'De Grote Woestijn', doolhof: 'Het Doolhof', vulkaan: 'De Vulkaan', onderwater: 'De Onderwaterwereld', ijs: 'De IJswereld', spook: 'Het Spookkasteel', jungle: 'De Junglewereld', ruimte: 'De Ruimtewereld', fabriek: 'De Robotfabriek' };
+// Wat staat er op elk stukje? (stukje 10 komt nog, zie GAME.md)
 const PIECES = Array.from({ length: MAP_PIECES_TOTAL }, (_, i) => ({ id: MAP_PIECES[i] || null, name: NAMES[MAP_PIECES[i]] }));
 const COLS = 5;
 
@@ -173,6 +173,27 @@ function drawSpace(g, x, y, w, h) {
   g.beginPath(); g.moveTo(x + w * 0.66, y + h * 0.38); g.lineTo(x + w * 0.6, y + h * 0.6); g.lineTo(x + w * 0.8, y + h * 0.6); g.lineTo(x + w * 0.74, y + h * 0.38); g.fill();
 }
 
+function drawFactory(g, x, y, w, h) {
+  // grijze fabrieksvloer met een lopende band, een tandwiel en een robothoofd
+  g.fillStyle = '#868e96'; g.fillRect(x, y, w, h);
+  const m = Math.min(w, h);
+  // lopende band met gele pijltjes
+  g.fillStyle = '#343a40'; g.fillRect(x + w * 0.08, y + h * 0.72, w * 0.84, h * 0.14);
+  g.fillStyle = '#ffd43b';
+  for (let i = 0; i < 4; i++) { const ax = x + w * (0.16 + i * 0.2), ay = y + h * 0.79; g.beginPath(); g.moveTo(ax, ay - m * 0.04); g.lineTo(ax + m * 0.06, ay); g.lineTo(ax, ay + m * 0.04); g.fill(); }
+  // tandwiel
+  g.fillStyle = '#495057';
+  const gx = x + w * 0.25, gy = y + h * 0.38, gr = m * 0.15;
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; g.fillRect(gx + Math.cos(a) * gr - m * 0.03, gy + Math.sin(a) * gr - m * 0.03, m * 0.06, m * 0.06); }
+  g.beginPath(); g.arc(gx, gy, gr, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#868e96'; g.beginPath(); g.arc(gx, gy, gr * 0.4, 0, Math.PI * 2); g.fill();
+  // robothoofd met een roze brein
+  g.fillStyle = '#adb5bd'; g.fillRect(x + w * 0.56, y + h * 0.3, w * 0.28, h * 0.26);
+  g.fillStyle = '#ff8cc6'; g.beginPath(); g.arc(x + w * 0.7, y + h * 0.3, m * 0.09, Math.PI, 0); g.fill();
+  g.fillStyle = '#66d9e8'; g.fillRect(x + w * 0.6, y + h * 0.36, w * 0.06, h * 0.06); g.fillRect(x + w * 0.74, y + h * 0.36, w * 0.06, h * 0.06);
+  g.fillStyle = '#212529'; g.fillRect(x + w * 0.62, y + h * 0.47, w * 0.16, h * 0.04);
+}
+
 function drawDesert(g, x, y, w, h) {
   // zand
   g.fillStyle = '#f2d38f'; g.fillRect(x + 8, y + 8, w - 16, h - 16);
@@ -214,6 +235,7 @@ export function drawTreasureMap(canvas, pieces) {
     if (have && p.id === 'spook') drawCastle(g, x, y, pw, ph);
     if (have && p.id === 'jungle') drawJungle(g, x, y, pw, ph);
     if (have && p.id === 'ruimte') drawSpace(g, x, y, pw, ph);
+    if (have && p.id === 'fabriek') drawFactory(g, x, y, pw, ph);
     g.textAlign = 'center'; g.textBaseline = 'middle';
     if (!have) {
       g.fillStyle = 'rgba(90,80,60,0.6)'; g.font = `bold ${Math.round(ph * 0.4)}px sans-serif`;
