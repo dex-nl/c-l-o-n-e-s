@@ -234,3 +234,17 @@
 - Les: een `pos` van een praat-ding MOET een `THREE.Vector3` zijn (met y). Staat ook in AGENTS.md.
 - Nieuwe test `test_liaan.py` (iPhone liggend en staand, met aanraken, Praat-knop en gesprek wegtikken, NaN-vangnetten). Nieuwe cache-versie `clones-v8`, zodat iPhones de reparatie meteen krijgen.
 - Getest in een browser op de computer (iPhone-formaat, met touch). Nog niet getest op een echte iPhone.
+
+## 5 december 2026: Hoofdstuk 11, De Robotfabriek (idee van Dex)
+- Gemaakt met een AI-helper op de tak `robotfabriek` (bovenop `liaan-fix`). **Papa merget het als het goed is.**
+- Dex koos een robotfabriek met lopende banden, stampende persen, elektrische vloeren en achtervolg-robots.
+- Nieuw: De Robotfabriek, wereld 9. De oranje fabriekspoort verschijnt links van het grote pad in de woestijn als Alien Astro verslagen is.
+- Lopende banden slepen je mee (pijltjes laten zien welke kant op). Wie van de band in de schrootbak valt, verliest 1 hartje.
+- Stampende persen: eerst een rode schaduw en een piepje, dan stampt de pers. Onder een pers = 1 hartje.
+- Elektrische vloeren: eerst geel knipperen (waarschuwing), pas dan gaat de stroom aan. Twee groepen tegels wisselen elkaar af, en de zwarte rubbermatten zijn altijd veilig.
+- Robots met een rood oog: als ze je zien ("!") rennen ze achter je aan. Olieslijmpjes en 3 schatkisten (50, 60, 70).
+- Eindbaas **Big Boy Mats** (naam van Dex): een grote robot met een computerbrein onder een glazen koepel. Hij schiet telefoons uit zijn mond (wens van Dex): rode strepen eerst, dan een waaier van telefoons, en belbommen met oranje rondjes waar ze landen. 3 fases: bij 2/3 gaan er stroomtegels in de arena aan, bij 1/3 gaat hij in ERROR-modus (sneller en boos). Hij roept ook hulp-robots. Na een race is hij duizelig en na een tornado oververhit: dan doet een klap dubbele schade.
+- Big Boy Mats heeft 352 levens (meer dan Ufo Udo en Alien Astro samen) en geeft stukje 9 van de schatkaart (19 clones). Moeilijker dan de ruimte (level 10 in `difficulty.js`).
+- De Wolkenflitser mag niet in de fabriek. Eigen liedje, en een eigen baas-liedje.
+- Save naar versie 15 (`fabriek`: mats, kistjes). Oude saves en Voortgang meenemen blijven werken. Nieuwe cache-versie `clones-v9`.
+- Getest in een browser op de computer (iPad-, iPhone- en MacBook-formaat, met touch), ook een heel baasgevecht door een testrobotje. Nog niet getest op een echte iPad, iPhone of MacBook.

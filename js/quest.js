@@ -18,12 +18,14 @@
 //   Hoofdstuk 9: De Junglewereld (de groene poort verschijnt in de woestijn als de spookkoning verslagen is)
 //                -> 'kaart7' (stukje 7 gevonden: breng het naar Bolt) -> 'schat7' (op naar De Ruimtewereld!)
 //   Hoofdstuk 10: De Ruimtewereld (de sterrenpoort verschijnt in de woestijn als de reuzenaap verslagen is)
-//                -> 'kaart8' (stukje 8 gevonden: breng het naar Bolt) -> 'schat8' (wordt vervolgd!)
+//                -> 'kaart8' (stukje 8 gevonden: breng het naar Bolt) -> 'schat8' (op naar De Robotfabriek!)
+//   Hoofdstuk 11: De Robotfabriek (de fabriekspoort verschijnt in de woestijn als Alien Astro verslagen is)
+//                -> 'kaart9' (stukje 9 gevonden: breng het naar Bolt) -> 'schat9' (wordt vervolgd!)
 export const NPC_NAME = 'Professor Bolt';
 export const GEARS_NEEDED = 3;
 export const TEAM_SIZE = 3; // zoveel clones heb je nodig voordat Bolt over het Slijmbos vertelt
-export const QUEST_ORDER = ['nieuw', 'bezig', 'klaar', 'aan', 'zwaard', 'grot', 'batterij', 'held', 'woestijn', 'piramide', 'kaart', 'schat', 'kaart2', 'schat2', 'kaart3', 'schat3', 'kaart4', 'schat4', 'kaart5', 'schat5', 'kaart6', 'schat6', 'kaart7', 'schat7', 'kaart8', 'schat8'];
-export const MAP_PIECES = ['woestijn', 'doolhof', 'vulkaan', 'onderwater', 'ijs', 'spook', 'jungle', 'ruimte']; // de stukjes van de schatkaart die er al zijn (er komen er 10, zie GAME.md)
+export const QUEST_ORDER = ['nieuw', 'bezig', 'klaar', 'aan', 'zwaard', 'grot', 'batterij', 'held', 'woestijn', 'piramide', 'kaart', 'schat', 'kaart2', 'schat2', 'kaart3', 'schat3', 'kaart4', 'schat4', 'kaart5', 'schat5', 'kaart6', 'schat6', 'kaart7', 'schat7', 'kaart8', 'schat8', 'kaart9', 'schat9'];
+export const MAP_PIECES = ['woestijn', 'doolhof', 'vulkaan', 'onderwater', 'ijs', 'spook', 'jungle', 'ruimte', 'fabriek']; // de stukjes van de schatkaart die er al zijn (er komen er 10, zie GAME.md)
 export const MAP_PIECES_TOTAL = 10;
 export const SUN_STONE_IDS = ['west', 'oost', 'tempel']; // de zonnestenen in de woestijn (zie desert.js)
 
@@ -89,6 +91,7 @@ export function questText(state, zoneId) {
   if (zoneId === 'spook') return castleText(state);
   if (zoneId === 'jungle') return jungleText(state);
   if (zoneId === 'ruimte') return spaceText(state);
+  if (zoneId === 'fabriek') return factoryText(state);
   switch (q.state) {
     case 'nieuw': return '💡 Tip: loop naar de uitvinder bij de <b>clonemachine</b>';
     case 'bezig': {
@@ -159,7 +162,12 @@ export function questText(state, zoneId) {
       if (zoneId === 'jungle' || zoneId === 'spook' || zoneId === 'ijs' || zoneId === 'onderwater' || zoneId === 'vulkaan' || zoneId === 'doolhof' || zoneId === 'piramide') return '🚀 Ga terug naar de woestijn: daar is een sterrenpoort naar <b>De Ruimtewereld</b>!';
       return '🚀 Zoek stukje 8: ga naar <b>De Ruimtewereld</b> (de sterrenpoort in de woestijn)';
     case 'kaart8': return '📜 Breng stukje 8 van de <b>schatkaart</b> naar <b>Professor Bolt</b>';
-    case 'schat8': return `📜 Schatkaart: <b>${(state.mapPieces || []).length} van ${MAP_PIECES_TOTAL}</b> stukjes. Wordt vervolgd!`;
+    case 'schat8':
+      if (zoneId === 'woestijn') return '🤖 Ga door de fabriekspoort (links van het grote pad, midden in de woestijn) naar <b>De Robotfabriek</b>';
+      if (zoneId === 'ruimte' || zoneId === 'jungle' || zoneId === 'spook' || zoneId === 'ijs' || zoneId === 'onderwater' || zoneId === 'vulkaan' || zoneId === 'doolhof' || zoneId === 'piramide') return '🤖 Ga terug naar de woestijn: daar is een fabriekspoort naar <b>De Robotfabriek</b>!';
+      return '🤖 Zoek stukje 9: ga naar <b>De Robotfabriek</b> (de fabriekspoort in de woestijn)';
+    case 'kaart9': return '📜 Breng stukje 9 van de <b>schatkaart</b> naar <b>Professor Bolt</b>';
+    case 'schat9': return `📜 Schatkaart: <b>${(state.mapPieces || []).length} van ${MAP_PIECES_TOTAL}</b> stukjes. Wordt vervolgd!`;
     default: return `⭐ Held van het dorp! Clones: <b>${n}/${max}</b>. Wat wordt je volgende avontuur?`;
   }
 }
@@ -230,10 +238,18 @@ function spaceText(state) {
   return '🚀 Spring van planeet naar planeet (🚀-knop of J) naar het <b>Moederschip</b> en versla <b>Ufo Udo</b>!';
 }
 
+// In De Robotfabriek: wat moet je doen?
+function factoryText(state) {
+  const f = state.fabriek || {};
+  if ((state.mapPieces || []).includes('fabriek')) return '📜 Breng stukje 9 van de <b>schatkaart</b> naar <b>Professor Bolt</b>';
+  if (f.mats) return '📜 Pak het stukje <b>schatkaart</b> in de Controlekamer!';
+  return '🤖 Loop door de fabriek (pas op voor banden, persen en stroom!) naar de <b>Controlekamer</b> en versla <b>Big Boy Mats</b>!';
+}
+
 // Heeft Professor Bolt iets nieuws te vertellen? (dan staat er een ! boven zijn hoofd)
 export function boltHasNews(state) {
   const q = state.quest;
-  return q.state === 'nieuw' || q.state === 'klaar' || q.state === 'batterij' || (q.state === 'held' && isCityDone(state)) || q.state === 'kaart' || q.state === 'kaart2' || q.state === 'kaart3' || q.state === 'kaart4' || q.state === 'kaart5' || q.state === 'kaart6' || q.state === 'kaart7' || q.state === 'kaart8'
+  return q.state === 'nieuw' || q.state === 'klaar' || q.state === 'batterij' || (q.state === 'held' && isCityDone(state)) || q.state === 'kaart' || q.state === 'kaart2' || q.state === 'kaart3' || q.state === 'kaart4' || q.state === 'kaart5' || q.state === 'kaart6' || q.state === 'kaart7' || q.state === 'kaart8' || q.state === 'kaart9'
     || (q.state === 'bezig' && q.gears.length >= GEARS_NEEDED)
     || (q.state === 'aan' && state.clones >= TEAM_SIZE);
 }
@@ -583,12 +599,29 @@ function boltLines(q, clones, state) {
         'Stukje 8! Uit De Ruimtewereld! Je bent een echte astronaut!',
         'Kijk: sterren, een planeet met een ring en een ufo. En de stippellijn loopt weer verder...',
         'Nu heb je 8 van de 10 stukjes. En de machine kan weer 1 clone meer maken!',
-        'Nog maar 2 stukjes... Waar zou stukje 9 liggen? Wordt vervolgd!',
+        'Nog maar 2 stukjes... En hoor je dat? BONK, BONK, ZOEM! Stukje 9 ligt in De Robotfabriek!',
+        'In de woestijn, links van het grote pad, is een fabriekspoort verschenen. Pas goed op jezelf!',
+        'Daar woont een gekke robotbaas met een computerbrein: Big Boy Mats. Neem al je clones mee!',
       ];
     case 'schat8':
       return [
-        `Hoe gaat het met de schatkaart? Nog ${MAP_PIECES_TOTAL - (state.mapPieces || []).length} stukjes te gaan!`,
-        'Ik ben benieuwd waar het volgende stukje ligt... Misschien heeft Dex een idee?',
+        'In De Robotfabriek slepen LOPENDE BANDEN je mee. Kijk naar de pijltjes en loop er hard tegenin!',
+        'Stampende PERSEN: zie je een rode schaduw onder een pers? Wegwezen, want BONK!',
+        'ELEKTRISCHE VLOEREN gaan aan en uit. Worden ze geel en knipperen ze? Dan komt er stroom: snel eraf!',
+        'Robots achtervolgen je, en in de Controlekamer wacht Big Boy Mats. Hij schiet TELEFOONS uit zijn mond!',
+        'Hij heeft een computerbrein... en ik denk dat hij meer dan één trucje heeft. En de Wolkenflitser mag niet mee naar binnen!',
+      ];
+    case 'kaart9':
+      return [
+        'Stukje 9! Uit De Robotfabriek! Je hebt Big Boy Mats verslagen, wat een held!',
+        'Kijk: tandwielen, een lopende band en een robot. En de stippellijn loopt bijna naar het kruisje...',
+        'Nu heb je 9 van de 10 stukjes. En de machine kan weer 1 clone meer maken!',
+        'Nog maar 1 stukje! Waar zou het laatste stukje liggen? Wordt vervolgd!',
+      ];
+    case 'schat9':
+      return [
+        `Hoe gaat het met de schatkaart? Nog ${MAP_PIECES_TOTAL - (state.mapPieces || []).length} stukje te gaan!`,
+        'Ik ben benieuwd waar het laatste stukje ligt... Misschien heeft Dex een idee?',
       ];
     default:
       return [

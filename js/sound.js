@@ -115,6 +115,11 @@ export const sfx = {
   laser() { tone(1400, 0, 0.16, 'square', 0.06, 300); }, // piew!
   zap() { noise(0, 0.35, 0.25, 3000, 400); tone(900, 0, 0.3, 'sawtooth', 0.08, 120); }, // trekstraal zapt
   jump() { tone(260, 0, 0.35, 'sine', 0.15, 780); }, // boing in de ruimte
+  ring() { for (let i = 0; i < 4; i++) { tone(1320, i * 0.09, 0.05, 'square', 0.05); tone(1760, i * 0.09 + 0.045, 0.05, 'square', 0.05); } }, // tring-tring! (een telefoon van Big Boy Mats)
+  stamp() { tone(70, 0, 0.35, 'square', 0.18, 40); noise(0, 0.25, 0.35, 900, 120); }, // BONK van een pers
+  buzz() { tone(120, 0, 0.3, 'sawtooth', 0.05); tone(122, 0, 0.3, 'sawtooth', 0.05); }, // zoem: de stroomvloer gaat zo aan
+  spark() { noise(0, 0.18, 0.22, 4000, 1500); tone(1800, 0, 0.1, 'square', 0.05, 600); }, // bzzt! stroom
+  beep() { tone(880, 0, 0.07, 'square', 0.06); tone(660, 0.09, 0.07, 'square', 0.06); }, // robot-piepje
   bump() { tone(110, 0, 0.12, 'sine', 0.25, 70); noise(0, 0.08, 0.08, 400, 200); }, // zachte bots
   toet() { tone(523, 0, 0.12, 'square', 0.07); tone(523, 0.18, 0.16, 'square', 0.07); }, // vriendelijk toeteren
   bubble() { tone(500, 0, 0.1, 'sine', 0.12, 1100); tone(700, 0.08, 0.12, 'sine', 0.1, 1500); }, // luchtbel
@@ -227,6 +232,24 @@ const SONGS = {
     melody: [
       'A5 ~ C6 ~ E6 ~ D6 C6', 'A5 ~ ~ ~ F5 ~ - -', 'G5 ~ C6 ~ E6 ~ G6 ~', 'D6 ~ ~ ~ B5 ~ - -',
       'E6 ~ D6 C6 A5 ~ C6 ~', 'F6 ~ E6 ~ C6 ~ A5 ~', 'D6 ~ F6 ~ A6 ~ F6 D6', 'E6 ~ ~ ~ G#5 ~ - -',
+    ],
+  },
+  // De Robotfabriek: stampend en piepend, als een grote machine (BONK-tsss-BONK)
+  fabriek: {
+    bpm: 124, lead: 'square', drums: true, busyBass: true,
+    chords: ['Dm', 'Dm', 'Bb', 'C', 'Dm', 'Dm', 'Gm', 'A'],
+    melody: [
+      'D5 - D5 - F5 - A5 -', 'D6 - C6 - A5 - F5 -', 'D5 - F5 - Bb5 - D6 -', 'C6 ~ ~ - E5 - G5 -',
+      'A5 - A5 - D6 - A5 -', 'F5 - E5 - D5 - F5 -', 'G5 - Bb5 - D6 - Bb5 -', 'A5 ~ C#6 ~ E6 ~ - -',
+    ],
+  },
+  // Big Boy Mats: snel en gek, als een computer die op hol slaat
+  robotbaas: {
+    bpm: 160, lead: 'square', drums: true, busyBass: true,
+    chords: ['Dm', 'Bb', 'C', 'A', 'Dm', 'Bb', 'Gm', 'A'],
+    melody: [
+      'D5 F5 A5 D6 A5 F5 D5 -', 'Bb4 D5 F5 Bb5 F5 D5 Bb4 -', 'C5 E5 G5 C6 G5 E5 C5 -', 'A4 C#5 E5 A5 E5 C#5 A4 -',
+      'D6 - D6 C6 A5 - F5 -', 'D6 - F6 - D6 - Bb5 -', 'G5 - Bb5 - D6 - G6 -', 'E6 D6 C#6 A5 E5 - A4 -',
     ],
   },
   baas: {
