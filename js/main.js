@@ -2632,6 +2632,8 @@ const lookAt = new THREE.Vector3();
 let debugCam = null; // alleen voor testen: camera ergens anders neerzetten
 const TALK_CAM_OFFSET = new THREE.Vector3(5, 4.5, 7);
 
+const isFiniteVec = (v) => Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z);
+
 function snapCamera() {
   camera.position.copy(player.pos).add(CAM_OFFSET);
   lookAt.copy(player.pos);
@@ -2697,6 +2699,7 @@ function frame() {
     player.pos.x = Number.isFinite(before.x) ? before.x : 0; player.pos.z = Number.isFinite(before.z) ? before.z : 0;
     player.kx = player.kz = 0;
   }
+  if (!Number.isFinite(player.pos.y)) player.pos.y = 0;
   if (!Number.isFinite(player.rot)) player.rot = 0;
   if (before.distanceToSquared(player.pos) > 1e-6) dirty = true;
   if (player.swingHit) {
@@ -2890,7 +2893,9 @@ function frame() {
     camTarget.set(player.pos.x + Math.sin(a) * 16, 8, player.pos.z + Math.cos(a) * 16);
     lookGoal.copy(player.pos);
   } else if (ui.dialogOpen && talkPartner) {
-    lookGoal.copy(player.pos).add(talkPartner.pos).multiplyScalar(0.5);
+    // (talkPartner.pos kan een gewoon { x, z } zijn zonder y: dan nemen we y = 0, anders wordt alles NaN en zwart)
+    const tp = talkPartner.pos || player.pos;
+    lookGoal.set((player.pos.x + (tp.x || 0)) / 2, (player.pos.y + (tp.y || 0)) / 2, (player.pos.z + (tp.z || 0)) / 2);
     camTarget.copy(lookGoal).add(TALK_CAM_OFFSET);
   } else {
     lookGoal.copy(player.pos);
@@ -2900,6 +2905,15 @@ function frame() {
   // Boost: de camera "zoomt" heel even uit (snelheidsgevoel)
   const fov = BASE_FOV + (driving && myCar.boostT > 0 ? 9 : 0);
   if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, realDt * 6); camera.updateProjectionMatrix(); }
+  // Vangnet: een kapotte (NaN) camerawaarde maakt het scherm voor altijd zwart. Dan zetten we de camera gewoon terug bij de speler.
+  if (!isFiniteVec(camTarget) || !isFiniteVec(lookGoal)) {
+    lookGoal.copy(player.pos); camTarget.copy(player.pos).add(CAM_OFFSET);
+    if (!isFiniteVec(lookGoal)) { lookGoal.set(0, 0, 0); camTarget.copy(CAM_OFFSET); }
+  }
+  if (!isFiniteVec(camera.position) || !isFiniteVec(lookAt)) {
+    if (!window.__camFixed) { window.__camFixed = true; console.warn('camera was kapot, teruggezet'); }
+    lookAt.copy(lookGoal); camera.position.copy(camTarget); camera.up.set(0, 1, 0);
+  }
   camera.position.lerp(camTarget, Math.min(1, realDt * (started ? 4 : 1.5)));
   lookAt.lerp(lookGoal, Math.min(1, realDt * 6));
   camera.lookAt(lookAt.x, lookAt.y + 1, lookAt.z);
